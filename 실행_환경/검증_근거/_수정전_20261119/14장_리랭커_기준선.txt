@@ -1,0 +1,10 @@
+# cd 실행_환경/전지면 && ../.venv/bin/python scripts/ch14_rerank_baseline.py  (2026-11-19, 학습 없이 artifacts_lge.pt 로 평가만)
+  lge users=30674 (member 16080) items=4355 events=340026
+== 평가 유저 전원 6,135명 ==
+  hstu    R@3=0.513 R@10=0.551 R@50=0.608 MRR=0.494
+  merged  R@3=0.513 R@10=0.551 R@50=0.669 MRR=0.496
+  ranked  R@3=0.506 R@10=0.544 R@50=0.662 MRR=0.488
+== 첫 600명 600명 ==
+  hstu    R@3=0.522 R@10=0.560 R@50=0.602 MRR=0.501
+  merged  R@3=0.522 R@10=0.560 R@50=0.653 MRR=0.503
+  ranked  R@3=0.515 R@10=0.557 R@50=0.647 MRR=0.500

@@ -1,0 +1,4 @@
+# cd 실행_환경/전지면 && python3 scripts/ch13_graph_selfloop.py  (2026-11-19, artifacts_lge_nbrs.json 시드 7)
+이웃 목록이 있는 아이템 4,285
+자기 자신이 이웃 목록에 든 아이템 4,041
+자기 자신이 이웃 1위인 아이템 3,004

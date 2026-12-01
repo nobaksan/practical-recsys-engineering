@@ -1,0 +1,86 @@
+# 08~11장 본문에 인용한 실습 코드의 설계 상수 (grep -n 으로 소스에서 그대로 뽑음, 2026-11-19)
+
+## memebox_lab/gen_logs.py
+22:T0 = dt.datetime(2016, 3, 1)
+59:BAIT = ["100원딜", "100원", "100"]
+93:    k = int(rng.integers(2, 5))
+98:def generate(n_users=12000, days=30, n_deals=1500, seed=7):
+104:    pop = rng.zipf(1.6, len(deals)).clip(1, 400).astype(float)   # 롱테일 인기도
+112:        gender = "M" if rng.random() < 0.12 else "F"
+113:        age = int(np.clip(rng.normal(4.2, 1.9), 1, 11).round())
+116:        fav_brand = set(rng.choice(len(BRANDS), size=rng.integers(1, 4), replace=False) + 1)
+117:        n_sess = int(rng.geometric(0.28))
+123:            c3 = cat3s[fav[rng.integers(len(fav))]] if rng.random() < 0.85 else cat3s[rng.integers(len(cat3s))]
+125:            if c3[1] in COMPLEMENT and rng.random() < 0.45:
+127:            if rng.random() < 0.02:                       # 미끼 검색어 — 개인화에서 걸러야 한다
+133:                if r < 0.55:
+135:                elif r < 0.75 and c[1] in SYNONYM:
+144:                w = pop[pool] * np.where(np.isin(deal_brand[pool], list(fav_brand)), 4.0, 1.0)
+147:                    w = np.where(bw, w * 20, w)
+149:                shown = rng.choice(pool, size=min(8, pool.size), replace=False, p=p)
+153:                n_clk = int(rng.integers(1, min(4, len(shown)) + 1))
+160:                    if rng.random() < 0.22:
+162:                        qty = int(rng.choice([1, 1, 1, 1, 2, 3]))
+163:                        state = int(rng.choice([1000, 1000, 3000, 2000], p=[0.5, 0.2, 0.15, 0.15]))
+167:                if rng.random() < 0.45:
+
+## memebox_lab/marts.py
+21:def window(con, until, days):
+28:def popular_marts(con, top=20):
+50:              GROUP BY {key}, {val}) WHERE rn <= {top} GROUP BY {key}""")
+67:      FROM kq JOIN kd USING (sid, q) WHERE rq <= 10 AND rd <= 10
+74:                GROUP BY keyword ORDER BY cnt DESC LIMIT 30000""",
+78:                GROUP BY r1.cat2, r1.cat3 ORDER BY cnt DESC LIMIT 3""",
+81:                  GROUP BY keyword ORDER BY cnt DESC LIMIT 20""",
+84:                  GROUP BY keyword ORDER BY cnt DESC LIMIT 20""",
+88:                WHERE keyword = ? GROUP BY sid ORDER BY cnt DESC, sid) LIMIT 100""",
+91:                GROUP BY deal ORDER BY cnt DESC, deal LIMIT 20""",
+95:                GROUP BY deal, cat1 ORDER BY cnt DESC LIMIT 30000""",
+99:                GROUP BY deal ORDER BY cnt DESC, deal LIMIT 20""",
+130:BAIT = ("100", "100원", "100원딜")
+138:      recent AS (SELECT mid, list(id ORDER BY ts DESC)[1:40] recentDeals,
+141:      kw AS (SELECT mid, list(q ORDER BY n DESC)[1:20] recentKeywords FROM
+163:    window(con, until, 1)
+166:    window(con, until, 7)
+170:    window(con, until, 14)
+188:                       ORDER BY len(r.related) DESC LIMIT 1""").fetchone()
+190:    r = con.execute("SELECT * FROM PersonalizationInfo WHERE interestKeyword IS NOT NULL LIMIT 1").fetchone()
+
+## memebox_lab/cf.py
+15:EPS = 1e-12
+107:def user_based(dm, sim="pearson", threshold=0.8, how_many=10, users=None, block=1024):
+130:            ok = (cnt[k] >= 2) & (B[r].toarray().ravel() == 0)
+166:                est = np.where(cnt >= 2, (S0[:, p] @ pv) / den, -np.inf)
+
+## memebox_lab/evaluate.py
+21:K = 10
+41:                if 1 <= k <= 11:
+49:                 WHERE createdAt >= TIMESTAMP '{until}' - INTERVAL 31 DAY AND createdAt < TIMESTAMP '{until}'
+52:    pur = q(f"""WITH p AS (SELECT DISTINCT userId u, productId i, 5.0 v FROM purchase
+53:                           WHERE createdAt >= TIMESTAMP '{until}' - INTERVAL 31 DAY AND createdAt < TIMESTAMP '{until}'),
+54:                c AS (SELECT DISTINCT userId u, productId i, 2.5 v FROM cart_data WHERE state = 1000
+55:                           AND createdAt >= TIMESTAMP '{until}' - INTERVAL 7 DAY AND createdAt < TIMESTAMP '{until}'),
+58:                           AND ts >= TIMESTAMP '{until}' - INTERVAL 7 DAY AND ts < TIMESTAMP '{until}' GROUP BY 1, 2),
+59:                k AS (SELECT u, i, round((n - min(n) OVER ()) / (max(n) OVER () - min(n) OVER ()) * 2.4 + 0.1, 1) v FROM k0)
+63:                WHERE ts >= TIMESTAMP '{until}' - INTERVAL 7 DAY AND ts < TIMESTAMP '{until}'
+71:                      WHERE createdAt >= TIMESTAMP '{until}' AND createdAt < TIMESTAMP '{until}' + INTERVAL 7 DAY
+73:                      WHERE createdAt >= TIMESTAMP '{until}' AND createdAt < TIMESTAMP '{until}' + INTERVAL 7 DAY"""):
+110:              AND ts < (SELECT max(ts) FROM seg_w) GROUP BY id ORDER BY COUNT(*) DESC LIMIT 200""").fetchall()]
+123:            lists = [rdd.get(d, []) for d in recent[:5]]
+125:            for j in range(20):                          # 최근 딜 5개의 연관 목록을 라운드 로빈
+150:        "01001 장바구니 유저CF(피어슨≥0.8)": lambda: user_based(dmc, "pearson", 0.8, users=users),
+152:        "02001 구매(rate) 유저CF(타니모토≥0.5)": lambda: user_based(dmp, "tanimoto", 0.5, users=users),
+154:        "검색 유저CF(피어슨≥0.2)": lambda: user_based(dms, "pearson", 0.2, users=users),
+169:        cluster_cf(cart, groups, user_based, sim="pearson", threshold=0.8), test)
+173:        cluster_cf(pur, purchase_clusters(con), user_based, sim="tanimoto", threshold=0.5), test)
+
+## memebox_lab/serving.py
+58:BOOSTING = [(10741, [10022, 10400, 11002], "2016-03-20", "2016-04-30", 1)]
+86:    def __init__(self, max_index_count=2):
+134:    def __init__(self, store, on_sale, ttl=300):
+145:                if shown > 4:                                   # 마트 유형마다 최대 5개
+160:        for d in recent[:5]:
+165:        return {"historyDeals": recent[:10], "searchBase": (rel[:10] + fill)[:20]}
+184:        AND ts >= TIMESTAMP '{until}' - INTERVAL 24 HOUR AND ts < TIMESTAMP '{until}'
+190:def autocomplete(docs, q, k=8):
+216:    on_sale = {r[0] for r in con.execute("SELECT id FROM deal WHERE id % 50 <> 0").fetchall()}  # 2% 품절

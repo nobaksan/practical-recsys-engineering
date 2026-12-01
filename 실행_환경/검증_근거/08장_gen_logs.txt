@@ -1,0 +1,10 @@
+$ uv venv --python 3.13 .venv && uv pip install -r requirements.txt  (설치는 생략, 아래는 설치된 판)
+$ .venv/bin/python --version
+Python 3.13.14
+$ python -m memebox_lab.gen_logs
+category          51
+deal           1,500
+users         12,000
+segment      644,422
+cart_data     31,599
+purchase      14,220

@@ -1,0 +1,2 @@
+L = L_listwise(서빙 헤드, 실제 소비 정답)
+  + w · KL( softmax_group(FM 그룹 순위), softmax_group(보조 헤드 점수) )

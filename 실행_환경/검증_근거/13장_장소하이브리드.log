@@ -1,0 +1,30 @@
+=== local-travel 데이터 요약 ===
+총 장소: 10,415건 | 시군구: 88개 | 학습 유저: 2,000명 | 평가 유저: 500명
+롱테일 분할: head=1,041 / warm=8,332 / cold=2,083 (그래프 활성 노드=5,901)
+피드백 스코어 비영(non-zero): 5,901건 | 카테고리 컨텍스트 수: 36
+
+=== GraphOnlyRec 학습 ===
+  [GraphOnlyRec] epoch 00 loss 3.8569
+  [GraphOnlyRec] epoch 09 loss 2.2543
+  [GraphOnlyRec] epoch 17 loss 2.2021
+
+=== PlaceHybridRec 학습 ===
+  [PlaceHybridRec] epoch 00 loss 3.9893
+  [PlaceHybridRec] epoch 09 loss 3.5652
+  [PlaceHybridRec] epoch 17 loss 3.3561
+
+=== 전체 및 슬라이스별 성능 비교 ===
+모델               유효카탈로그  All R@10  All R@20  All NDCG@10  Cold R@10  Latent R@10  CrossReg R@10
+GraphOnly         5,901    0.1200    0.1840       0.0647     0.0000       0.1735         0.0559
+TextOnly         10,415    0.0740    0.1060       0.0386     0.1222       0.0000         0.0000
+PlaceHybrid      10,415    0.1260    0.2040       0.0596     0.0778       0.0510         0.0197
+
+=== 지역(시군구) 사전 필터 적용 시 ===
+후보 축소: 10,415건 -> 평균 174.8건 (1.68%)
+모델            Filter R@10  Filter NDCG@10   Filter MRR
+GraphOnly          0.4100          0.2747       0.2431
+TextOnly           0.2680          0.1361       0.1073
+PlaceHybrid        0.3380          0.1849       0.1507
+
+슬라이스 표본 수: All=500, Cold=90, Latent=98, CrossRegion=304
+총 실행 시간: 23.04s

@@ -1,0 +1,10 @@
+$ pytest -v memebox_lab/tests
+memebox_lab/tests/test_cf.py::test_pearson_on_co_rated_items_only PASSED [ 12%]
+memebox_lab/tests/test_cf.py::test_uncentered_cosine_is_one_on_single_overlap PASSED [ 25%]
+memebox_lab/tests/test_cf.py::test_tanimoto_ignores_values PASSED        [ 37%]
+memebox_lab/tests/test_cf.py::test_user_based_needs_two_neighbors PASSED [ 50%]
+memebox_lab/tests/test_cf.py::test_item_based_binary_prefs_all_tie PASSED [ 62%]
+memebox_lab/tests/test_serving.py::test_reads_hit_old_index_while_rebuilding PASSED [ 75%]
+memebox_lab/tests/test_serving.py::test_original_add_then_wildcard_remove_drops_alias PASSED [ 87%]
+memebox_lab/tests/test_serving.py::test_autocomplete_fields PASSED       [100%]
+============================== 8 passed in 1.74s ===============================

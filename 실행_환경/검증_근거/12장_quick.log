@@ -1,0 +1,48 @@
+# cd 실행_환경/전지면 && ../.venv/bin/python run_final.py --quick  (2026-11-19 재실행; 기존 quick_eval.json 을 덮지 않으려고 작업 사본에서 실행, 결과 JSON 은 12장_quick_eval.json)
+== load LGE catalog+personas ==
+  lge users=4632 (member 2400) items=4355 events=51192
+  train users=3705 eval users=927
+== retrievers ==
+  retriever users=3705 ranker users=3705
+  [hstu] epoch 0 loss 469.85
+  [hstu] epoch 1 loss 413.03
+  [alpharec] epoch 0 loss 391.24
+  [alpharec] epoch 1 loss 361.71
+== ranker ==
+  [ranker] epoch 0 loss 230.46
+  [ranker] epoch 1 loss 193.42
+== train done 19s ==
+== 미본 유저 leave-last-out ==
+  pop       R@3=0.045 R@10=0.108 R@50=0.179 MRR=0.047  member={'member': 0.096, 'guest': 0.12}
+  hstu      R@3=0.140 R@10=0.230 R@50=0.316 MRR=0.129  member={'member': 0.232, 'guest': 0.227}
+  alpharec  R@3=0.088 R@10=0.180 R@50=0.303 MRR=0.083  member={'member': 0.146, 'guest': 0.216}
+  graph     R@3=0.284 R@10=0.396 R@50=0.476 MRR=0.243  member={'member': 0.383, 'guest': 0.41}
+  plum      R@3=0.090 R@10=0.178 R@50=0.302 MRR=0.083  member={'member': 0.174, 'guest': 0.183}
+  merged    R@3=0.140 R@10=0.230 R@50=0.414 MRR=0.132  member={'member': 0.232, 'guest': 0.227}
+  ranked    R@3=0.237 R@10=0.341 R@50=0.494 MRR=0.199  member={'member': 0.356, 'guest': 0.325}
+== 지면별 R@10 ==
+  hstu      ai_chat=0.31 bestshop_offline=0.21 coupang=0.29 danawa_compare=0.20 direct=0.24 google_organic=0.22 instagram_ad=0.18 kakao_talk=0.22 lge_app=0.21 naver_search=0.25 naver_shopping=0.24 youtube_review=0.22
+  alpharec  ai_chat=0.21 bestshop_offline=0.06 coupang=0.35 danawa_compare=0.13 direct=0.11 google_organic=0.24 instagram_ad=0.17 kakao_talk=0.13 lge_app=0.23 naver_search=0.14 naver_shopping=0.23 youtube_review=0.26
+  graph     ai_chat=0.60 bestshop_offline=0.35 coupang=0.59 danawa_compare=0.29 direct=0.34 google_organic=0.41 instagram_ad=0.38 kakao_talk=0.32 lge_app=0.44 naver_search=0.34 naver_shopping=0.47 youtube_review=0.43
+  plum      ai_chat=0.23 bestshop_offline=0.12 coupang=0.12 danawa_compare=0.13 direct=0.16 google_organic=0.24 instagram_ad=0.14 kakao_talk=0.12 lge_app=0.21 naver_search=0.14 naver_shopping=0.27 youtube_review=0.21
+  merged    ai_chat=0.31 bestshop_offline=0.21 coupang=0.29 danawa_compare=0.20 direct=0.24 google_organic=0.22 instagram_ad=0.18 kakao_talk=0.22 lge_app=0.21 naver_search=0.25 naver_shopping=0.24 youtube_review=0.22
+  ranked    ai_chat=0.57 bestshop_offline=0.29 coupang=0.41 danawa_compare=0.28 direct=0.33 google_organic=0.31 instagram_ad=0.29 kakao_talk=0.30 lge_app=0.43 naver_search=0.28 naver_shopping=0.42 youtube_review=0.28
+== 콜드 유저(이력<=3) 296명 ==
+  pop       R@3=0.047 R@10=0.115 R@50=0.196 MRR=0.052
+  hstu      R@3=0.108 R@10=0.196 R@50=0.277 MRR=0.107
+  alpharec  R@3=0.111 R@10=0.226 R@50=0.341 MRR=0.096
+  graph     R@3=0.284 R@10=0.375 R@50=0.426 MRR=0.249
+  plum      R@3=0.091 R@10=0.182 R@50=0.318 MRR=0.088
+  merged    R@3=0.108 R@10=0.196 R@50=0.412 MRR=0.110
+  ranked    R@3=0.209 R@10=0.280 R@50=0.463 MRR=0.171
+  holdout=purchase: 81명
+== 구매 타깃 ==
+  pop       R@3=0.012 R@10=0.123 R@50=0.210 MRR=0.025
+  hstu      R@3=0.469 R@10=0.593 R@50=0.691 MRR=0.365
+  alpharec  R@3=0.309 R@10=0.444 R@50=0.642 MRR=0.258
+  graph     R@3=0.691 R@10=0.815 R@50=0.877 MRR=0.653
+  plum      R@3=0.173 R@10=0.346 R@50=0.506 MRR=0.152
+  merged    R@3=0.469 R@10=0.593 R@50=0.765 MRR=0.367
+  ranked    R@3=0.753 R@10=0.815 R@50=0.864 MRR=0.631
+saved ../검증_근거/quick_eval.json  total 20s
+# 비교: 기존 quick_eval.json 과 all·cold·purchase 지표가 모두 같음(True True True), train_sec 21 대 19

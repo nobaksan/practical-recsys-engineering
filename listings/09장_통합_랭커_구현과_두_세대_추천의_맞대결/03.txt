@@ -1,0 +1,5 @@
+GET /recommend?user_id=900001&k=8  (708 ms)
+  fs-m51           home-audio             via=hstu+graph  LG 사운드 스위트 M5 스탠드
+  m-x0140absb      system-air-purifier    via=hstu+plum  LG 퓨리케어 시스템 공기청정기
+  32lx6begbakxt7sc stan-by-me             via=hstu+graph  LG 스탠바이미 2 Max+ LG 스탠바이미 스피커
+지연(20회) p50=3 ms  p95=3 ms

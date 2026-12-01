@@ -1,0 +1,4 @@
+H        = Encoder(전지면 행동 이력)        # 사용자 요청당 딱 한 번 실행
+α_j(c)   = TargetAttn(e_c, H_j)            # 후보 c마다 과거 행동 가중치 재계산
+S_k(c)   = SlotPool_k(α(c), H)             # 후보 맞춤형 구간·관심 슬롯 구성
+score(c) = max_k cos(S_k(c), e_c)

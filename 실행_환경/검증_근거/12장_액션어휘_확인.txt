@@ -1,0 +1,4 @@
+체크포인트 actions: ['click', 'watch_full', 'skip', 'buy', 'search', 'view', 'compare', 'cart', 'checkout', 'purchase', 'wishlist', 'chat', 'service']
+data.ACTION_IDX 크기: 13  hstu 모듈의 ACTION_IDX 크기: 13
+encode_batch 액션 번호 (view, compare, cart, purchase, chat): [5, 6, 7, 9, 11]
+같은 사전 객체인가: True

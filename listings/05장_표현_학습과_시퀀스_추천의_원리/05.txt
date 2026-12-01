@@ -1,0 +1,1 @@
+score(u, i) = max_k cos(s_k(u), e_i)      (k ∈ 구간 슬롯 ∪ 관심 슬롯)

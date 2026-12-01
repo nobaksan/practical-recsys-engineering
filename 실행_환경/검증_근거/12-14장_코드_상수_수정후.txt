@@ -1,0 +1,86 @@
+# 12~14장 본문에 인용한 설계 상수 — 2026-11-19 버그 수정 후 소스에서 grep -n 으로 다시 뽑음 (수정 전 판: 12-14장_코드_상수.txt)
+
+## run_final.py
+19:           n_personas=40000, max_users=40000, epochs=5, seq_len=24, ranker_epochs=3,
+20:           seed=SEED, train_ratio=0.8, out="artifacts_lge" if SEED == 7 else f"artifacts_lge_s{SEED}")
+25:    CFG.update(n_personas=6000, max_users=6000, epochs=2, ranker_epochs=2,
+
+## recsys_mvp/data_lge.py
+72:FUNNEL_P = [0.55, 0.28, 0.08, 0.05, 0.04]
+93:def load_lge(sitemap_path, n_personas=40000, member_ratio=0.4, max_users=None,
+104:                it["text"] = f'{t["name"]} {t["desc"][:160]}'
+117:    X = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)).fit_transform([i["text"] for i in raw])
+118:    emb = TruncatedSVD(emb_dim, random_state=seed).fit_transform(X)
+131:        n_sess = int(rng.integers(2, 7)) if member else int(rng.integers(1, 3))
+139:                depth = min(depth + 1, len(FUNNEL) - 1)  # 챗봇 문의는 의도가 뚜렷 — 전환율 높음
+145:                cat = str(rng.choice(cats if rng.random() < 0.85 else list(by_cat)))
+153:                if member and rng.random() < 0.08:
+159:        if member and bought and rng.random() < 0.35:
+160:            t += int(rng.integers(86400, 30 * 86400))
+165:            if rng.random() < 0.4:  # AS 후 케어솔루션/액세서리 크로스셀 탐색
+171:        if len(evs) < 3:
+175:        past = evs[:-1]
+177:        prof = emb[liked].mean(0) if liked else emb[[e["item"] for e in past]].mean(0)
+
+## recsys_mvp/data.py
+78:def set_action_vocab(names):
+83:    ACTION_IDX.clear(); ACTION_IDX.update({a: i for i, a in enumerate(ACTIONS)})
+
+## recsys_mvp/train.py
+28:            batch = [users[j] for j in perm[i:i + bs].tolist()]
+48:            idx = perm[i:i + bs]
+61:def build_ranker_samples(retrievers, users, n_neg=30, cand_k=20):
+78:                merged = list(dict.fromkeys(tops[b] + ar_tops[b] + gr_tops[b] + p_tops[b]))
+80:                cands = merged[:cand_k * 2]            # 리트리버 순위 순서로 자른다
+83:                while len(cands) < min(cand_k + n_neg, hstu.n_items):
+92:def train_ranker(ranker, samples, epochs=3, lr=3e-3, bs=64, pseudo=None, kd_w=0.3):
+93:    opt = torch.optim.Adam(ranker.parameters(), lr, weight_decay=1e-4)
+98:            idx = perm[i:i + bs]
+109:                tgt = pseudo[idx].to(aux.device)
+143:    cut = int(len(users) * train_ratio)  # 유저 분할: 학습/평가 유저를 갈라 기억 효과 제거
+171:        fm = HstuRetriever(n_items, d=128, n_interest=8); fm.attach_text(text)
+
+## recsys_mvp/kd.py
+13:def distill_ranker(fm, samples, text, prof, tau=2.0, seq_len=64):
+20:            it, ac, mk = encode_batch([s["events"] for s in batch], seq_len)  # FM 학습 길이와 같게
+
+## recsys_mvp/eval.py
+17:def merge_candidates(*lists, k=60):
+48:    def sig(lst, c, k=30):
+63:                    float(c in pos_of), min(cnt_of.get(c, 0), 5) / 5,
+64:                    1.0 / pos_of.get(c, 64),
+65:                    float(last_act.get(c) in ("cart", "checkout", "purchase")),
+66:                    cat_cnt.get(item_cat[c], 0) / max(len(hist or [1]), 1)
+71:def evaluate(bundle, cand_k=30, seq_len=64, holdout_action=None, bge_rerank=0,
+119:        n = len(ranked_lists)  # bge_rerank 는 N명 서브셋만 채워진다
+
+## recsys_mvp/models/hstu.py
+12:    def __init__(self, n_items, n_actions, d=64, n_head=4, n_layers=2, max_len=128):
+35:        merged.diagonal(dim1=1, dim2=2).fill_(0.0)
+59:    def __init__(self, n_items, d=64, n_interest=4):
+
+## recsys_mvp/common.py
+15:def interval_slots(hidden: torch.Tensor, mask: torch.Tensor, short: int = 4, mid: int = 16) -> torch.Tensor:
+
+## recsys_mvp/models/graph.py
+9:def build_neighbors(users, items, top_m=30, type_quota=0.4):
+16:            for j in range(i + 1, min(i + 8, len(seen))):
+25:                scores[nb] += 0.5  # 작성자 관계 가산 (엣지 타입 구분 상응)
+41:def retrieve(nbrs, history, k=20, seed_n=8):
+46:        w = 0.5 + si / max(1, len(seeds))  # 최신 시드 가중
+
+## recsys_mvp/models/plum.py
+12:ACTION_W = {"skip": .3, "view": 1., "click": 1., "watch_full": 2., "compare": 1.5,
+14:            "purchase": 3., "buy": 3., "service": 1.}
+32:    def __init__(self, n_items, n_comm=48):
+43:        for _ in range(20):  # k-means (코사인)
+60:        w = (v @ self.centroids.T / 0.1).softmax(-1)
+
+## recsys_mvp/models/ranker.py
+21:        self.feat_proj = nn.Linear(11, 1)  # 리트리버 신호(각 리트리버 순위 신호·개수·인기도)
+22:        self.drop = nn.Dropout(0.1)
+
+## scripts/finetune_reranker_ctx.py
+51:S = 2000
+58:    negs = [x for x in c if x != pos][:8]
+74:for ep in range(1):

@@ -1,0 +1,15 @@
+// docs/search/spec.md — POST /v1/search 요청·응답 계약
+{
+  "request": {
+    "q": "비 오는 날 아이랑 갈 만한 실내",
+    "lat": 37.524, "lng": 126.9803,
+    "at": "2026-11-29T11:00:00+09:00",
+    "budget": "H4", "preset": "WITH_KIDS"
+  },
+  "response": {
+    "mode": "HYBRID_RERANK",
+    "cards": [{ "placeId": 843, "via": "SEARCH", "now": { "hours": "OPEN", "closedDays": "CONFIRMED" } }],
+    "tally": { "weather": 34, "closedToday": 18, "overBudget": 41 },
+    "hint": null
+  }
+}

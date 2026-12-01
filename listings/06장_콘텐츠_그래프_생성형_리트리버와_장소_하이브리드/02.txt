@@ -1,0 +1,4 @@
+z = Encoder(content_emb(i))
+c₁ = nearest(Codebook₁, z),          r₁ = z  − Codebook₁[c₁]
+c₂ = nearest(Codebook₂, r₁),         r₂ = r₁ − Codebook₂[c₂]
+c₃ = nearest(Codebook₃, r₂),         SID(i) = (c₁, c₂, c₃)

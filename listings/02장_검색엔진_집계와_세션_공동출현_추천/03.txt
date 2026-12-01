@@ -1,0 +1,6 @@
+category          51
+deal           1,500
+users         12,000
+segment      644,422
+cart_data     31,599
+purchase      14,220

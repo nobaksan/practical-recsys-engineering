@@ -1,0 +1,3 @@
+U(X), V(X), Q(X), K(X) = Split(φ₁(f₁(X)))
+A(X)V(X) = φ₂(Q(X)K(X)ᵀ + rab^{p,t}) V(X)
+Y(X)     = f₂(Norm(A(X)V(X)) ⊙ U(X))

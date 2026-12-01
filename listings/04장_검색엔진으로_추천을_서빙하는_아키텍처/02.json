@@ -1,0 +1,6 @@
+{
+  "actions": [
+    { "remove": { "index": "recommendation_mart-201812190900", "alias": "recommendation_mart" } },
+    { "add":    { "index": "recommendation_mart-201812200900", "alias": "recommendation_mart" } }
+  ]
+}

@@ -1,0 +1,5 @@
+# cd 실행_환경/전지면 && ../.venv/bin/python scripts/ch12_action_vocab_check.py  (2026-11-19)
+체크포인트 actions: ['click', 'watch_full', 'skip', 'buy', 'search', 'view', 'compare', 'cart', 'checkout', 'purchase', 'wishlist', 'chat', 'service']
+data.ACTION_IDX 크기: 13  hstu 모듈의 ACTION_IDX 크기: 5
+encode_batch 액션 번호 (view, compare, cart, purchase, chat): [0, 0, 0, 0, 0]
+같은 사전 객체인가: False

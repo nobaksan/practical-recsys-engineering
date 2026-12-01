@@ -1,0 +1,219 @@
+# 12~14장 본문에 인용한 전지면 실습 코드의 설계 상수 (sed -n 으로 소스에서 그대로 뽑음, 2026-11-19)
+
+## run_final.py (17,26)
+    17	CFG = dict(source="lge", sitemap_path="data/lge_sitemap_product-detail-list.xml",
+    18	           texts_path="data/lge_product_texts.json", emb_model="BAAI/bge-m3",
+    19	           n_personas=40000, max_users=40000, epochs=5, seq_len=24, ranker_epochs=3,
+    20	           seed=SEED, train_ratio=0.8, out="artifacts_lge" if SEED == 7 else f"artifacts_lge_s{SEED}")
+    21	KD = "--kd" in sys.argv
+    22	if KD:
+    23	    CFG.update(use_kd=True, out="artifacts_lge_kd")
+    24	if QUICK:
+    25	    CFG.update(n_personas=6000, max_users=6000, epochs=2, ranker_epochs=2,
+    26	               emb_model=None, out="artifacts_quick")
+
+## recsys_mvp/data_lge.py (51,60)
+    51	PERSONAS = {  # (주 관심사, 보조 관심사, 가중치) — 실제 가전 구매 여정 조합
+    52	    "신혼가전": (["kitchen", "laundry", "air"], 0.09),
+    53	    "홈시어터": (["home_theater"], 0.18),
+    54	    "IT": (["it"], 0.14),
+    55	    "계절가전": (["air"], 0.14),
+    56	    "주방리모델": (["kitchen"], 0.16),
+    57	    "세탁케어": (["laundry"], 0.10),
+    58	    "생활가전": (["life"], 0.09),
+    59	    "구독케어": (["care"], 0.10),
+    60	}
+
+## recsys_mvp/data_lge.py (62,72)
+    62	# 유입 매체 — CEJ 채널 + LG 자체 채널. 회원(로그인)과 비회원의 유입 경로가 다르다:
+    63	# 비회원은 검색·광고·비교사이트 중심, 회원은 ThinQ 앱·직접방문·베스트샵 오프라인이 크다.
+    64	CH_ANON = ["naver_search", "google_organic", "youtube_review", "instagram_ad",
+    65	           "danawa_compare", "kakao_talk", "naver_shopping", "coupang", "ai_chat", "direct"]
+    66	CH_ANON_P = [0.18, 0.17, 0.15, 0.15, 0.12, 0.08, 0.06, 0.04, 0.03, 0.02]
+    67	CH_MEMBER = ["lge_app", "direct", "naver_shopping", "kakao_talk", "bestshop_offline",
+    68	             "ai_chat", "naver_search", "danawa_compare", "youtube_review", "google_organic", "instagram_ad"]
+    69	CH_MEMBER_P = [0.22, 0.18, 0.11, 0.09, 0.09, 0.09, 0.07, 0.06, 0.05, 0.02, 0.02]
+    70	FUNNEL = ["view", "compare", "cart", "checkout", "purchase"]  # 진행 순서
+    71	# 퍼널 단계별 도달 확률·진입 확률 — CEJ 분포(view 50%, compare 20%, cart 5%, checkout 3%, purchase 2%)를 재현
+    72	FUNNEL_P = [0.55, 0.28, 0.08, 0.05, 0.04]
+
+## recsys_mvp/data_lge.py (93,94)
+    93	def load_lge(sitemap_path, n_personas=40000, member_ratio=0.4, max_users=None,
+    94	             emb_dim=32, max_len=32, seed=0, emb_model=None, texts_path=None):
+
+## recsys_mvp/data_lge.py (104,104)
+   104	                it["text"] = f'{t["name"]} {t["desc"][:160]}'
+
+## recsys_mvp/data_lge.py (117,118)
+   117	    X = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)).fit_transform([i["text"] for i in raw])
+   118	    emb = TruncatedSVD(emb_dim, random_state=seed).fit_transform(X)
+
+## recsys_mvp/data_lge.py (127,141)
+   127	        member = rng.random() < member_ratio
+   128	        pi = rng.choice(len(pname), p=pweights)
+   129	        interests = list(PERSONAS[pname[pi]][0])
+   130	        cats = [c for g in interests for c in GROUPS[g] if c in by_cat]
+   131	        n_sess = int(rng.integers(2, 7)) if member else int(rng.integers(1, 3))
+   132	        evs = []
+   133	        t = ts0 + int(rng.integers(0, 20 * 86400))
+   134	        chs, chp = (CH_MEMBER, CH_MEMBER_P) if member else (CH_ANON, CH_ANON_P)
+   135	        for _ in range(n_sess):
+   136	            ch = str(rng.choice(chs, p=chp))
+   137	            depth = int(rng.choice(len(FUNNEL), p=FUNNEL_P)) + (1 if member and rng.random() < 0.5 else 0)
+   138	            if ch == "ai_chat":
+   139	                depth = min(depth + 1, len(FUNNEL) - 1)  # 챗봇 문의는 의도가 뚜렷 — 전환율 높음
+   140	            depth = min(depth, len(FUNNEL) - 1)
+   141	            n_view = int(rng.integers(1, 5 if member else 3))
+
+## recsys_mvp/data_lge.py (145,145)
+   145	                cat = str(rng.choice(cats if rng.random() < 0.85 else list(by_cat)))
+
+## recsys_mvp/data_lge.py (149,149)
+   149	                d = depth if rng.random() < 0.3 else int(rng.choice(2, p=[0.7, 0.3]))
+
+## recsys_mvp/data_lge.py (153,153)
+   153	                if member and rng.random() < 0.08:
+
+## recsys_mvp/data_lge.py (159,160)
+   159	        if member and bought and rng.random() < 0.35:
+   160	            t += int(rng.integers(86400, 30 * 86400))
+
+## recsys_mvp/data_lge.py (165,165)
+   165	            if rng.random() < 0.4:  # AS 후 케어솔루션/액세서리 크로스셀 탐색
+
+## recsys_mvp/data_lge.py (171,175)
+   171	        if len(evs) < 3:
+   172	            continue
+   173	        evs = sorted(evs, key=lambda e: e["ts"])[-max_len:]
+   174	        liked = [e["item"] for e in evs if e["action"] in ("cart", "checkout", "purchase", "wishlist")]
+   175	        prof = emb[liked].mean(0) if liked else emb[[e["item"] for e in evs]].mean(0)
+
+## recsys_mvp/train.py (61,61)
+    61	def build_ranker_samples(retrievers, users, n_neg=30, cand_k=20):
+
+## recsys_mvp/train.py (79,82)
+    79	                cands = list(seen)[:cand_k * 2]
+    80	                if pos not in cands:
+    81	                    cands.append(pos)
+    82	                while len(cands) < min(cand_k + n_neg, hstu.n_items):
+
+## recsys_mvp/train.py (91,92)
+    91	def train_ranker(ranker, samples, epochs=3, lr=3e-3, bs=64, pseudo=None, kd_w=0.3):
+    92	    opt = torch.optim.Adam(ranker.parameters(), lr, weight_decay=1e-4)
+
+## recsys_mvp/train.py (141,141)
+   141	    cut = int(len(users) * train_ratio)  # 유저 분할: 학습/평가 유저를 갈라 기억 효과 제거
+
+## recsys_mvp/train.py (169,169)
+   169	        fm = HstuRetriever(n_items, d=128, n_interest=8); fm.attach_text(text)
+
+## recsys_mvp/eval.py (17,17)
+    17	def merge_candidates(*lists, k=60):
+
+## recsys_mvp/eval.py (48,49)
+    48	    def sig(lst, c, k=30):
+    49	        return 1.0 - lst.index(c) / k if c in lst else 0.0
+
+## recsys_mvp/eval.py (71,71)
+    71	def evaluate(bundle, cand_k=30, seq_len=64, holdout_action=None, bge_rerank=0,
+
+## recsys_mvp/models/hstu.py (12,12)
+    12	    def __init__(self, n_items, n_actions, d=64, n_head=4, n_layers=2, max_len=128):
+
+## recsys_mvp/models/hstu.py (59,59)
+    59	    def __init__(self, n_items, d=64, n_interest=4):
+
+## recsys_mvp/models/hstu.py (66,66)
+    66	        self.temp = nn.Parameter(torch.tensor(10.0))
+
+## recsys_mvp/common.py (15,15)
+    15	def interval_slots(hidden: torch.Tensor, mask: torch.Tensor, short: int = 4, mid: int = 16) -> torch.Tensor:
+
+## recsys_mvp/models/alpharec.py (14,14)
+    14	    def __init__(self, n_items, text_dim=32, d=64):
+
+## recsys_mvp/models/alpharec.py (24,24)
+    24	    def user_vecs(self, histories, item_vecs, profiles, windows=(4, 16, 10**9)):
+
+## recsys_mvp/models/alpharec.py (38,38)
+    38	        u = self.user_vecs(histories, item_vecs, profiles)[:, 0]
+
+## recsys_mvp/models/graph.py (9,9)
+     9	def build_neighbors(users, items, top_m=30, type_quota=0.4):
+
+## recsys_mvp/models/graph.py (16,16)
+    16	            for j in range(i + 1, min(i + 8, len(seen))):
+
+## recsys_mvp/models/graph.py (25,25)
+    25	                scores[nb] += 0.5  # 작성자 관계 가산 (엣지 타입 구분 상응)
+
+## recsys_mvp/models/graph.py (41,41)
+    41	def retrieve(nbrs, history, k=20, seed_n=8):
+
+## recsys_mvp/models/graph.py (46,46)
+    46	        w = 0.5 + si / max(1, len(seeds))  # 최신 시드 가중
+
+## recsys_mvp/models/plum.py (12,14)
+    12	ACTION_W = {"skip": .3, "view": 1., "click": 1., "watch_full": 2., "compare": 1.5,
+    13	            "chat": 1.5, "wishlist": 2., "cart": 2., "checkout": 2.5,
+    14	            "purchase": 3., "buy": 3., "service": 1.}
+
+## recsys_mvp/models/plum.py (32,32)
+    32	    def __init__(self, n_items, n_comm=48):
+
+## recsys_mvp/models/plum.py (43,43)
+    43	        for _ in range(20):  # k-means (코사인)
+
+## recsys_mvp/models/plum.py (60,60)
+    60	        w = (v @ self.centroids.T / 0.1).softmax(-1)
+
+## recsys_mvp/models/ranker.py (20,22)
+    20	        self.aux = nn.Sequential(nn.Linear(d, d), nn.ReLU(), nn.Linear(d, 1))  # KD 보조 헤드
+    21	        self.feat_proj = nn.Linear(11, 1)  # 리트리버 신호(각 리트리버 순위 신호·개수·인기도)
+    22	        self.drop = nn.Dropout(0.1)
+
+## recsys_mvp/kd.py (13,13)
+    13	def distill_ranker(fm, samples, text, prof, tau=2.0):
+
+## scripts/finetune_reranker_ctx.py (51,51)
+    51	S = 2000
+
+## scripts/finetune_reranker_ctx.py (58,58)
+    58	    negs = [x for x in c if x != pos][:8]
+
+## scripts/finetune_reranker_ctx.py (68,72)
+    68	enc = rr.tokenizer(qs, ds, truncation=True, max_length=64)
+    69	ids, att = enc["input_ids"], enc["attention_mask"]
+    70	yt = torch.tensor(ys)
+    71	opt = torch.optim.AdamW(rr.model.parameters(), lr=2e-5)
+    72	BS = 96
+
+## 사이트맵 중복 확인 (python: /product/ 줄 수, 고유 (카테고리, 모델) 쌍, 고유 모델, 두 카테고리 이상에 걸린 모델)
+8230 4355 4355 0
+
+## recsys_mvp/kd.py (20,20) — 추가
+    20	            it, ac, mk = encode_batch([s["events"] for s in batch], 64)
+
+## recsys_mvp/train.py (94,97) — 추가
+    94	        perm = torch.randperm(len(samples))
+    95	        tot = 0.0
+    96	        for i in range(0, len(samples), bs):
+    97	            batch = samples[i:i + bs]
+
+## recsys_mvp/eval.py (62,67) — 추가
+    62	        out.append([h_s, a_s, g_s, p_s, (h_s > 0) + (a_s > 0) + (g_s > 0) + (p_s > 0), float(popv[c]),
+    63	                    float(c in pos_of), min(cnt_of.get(c, 0), 5) / 5,
+    64	                    1.0 / pos_of.get(c, 64),
+    65	                    float(last_act.get(c) in ("cart", "checkout", "purchase")),
+    66	                    cat_cnt.get(item_cat[c], 0) / max(len(hist or [1]), 1)
+    67	                    if item_cat is not None else 0.0])
+
+## recsys_mvp/eval.py (104,104) — 추가
+   104	    pop = np.argsort([-i["pop"] for i in items])[:cand_k]
+
+## recsys_mvp/eval.py (119,119) — 추가
+   119	        n = len(ranked_lists)  # bge_rerank 는 N명 서브셋만 채워진다
+
+## recsys_mvp/data_lge.py (155,156) — 추가
+   155	            if ch == "ai_chat" and first_item is not None:  # 챗봇 상담 — 자연어 의도 노출
+   156	                evs.append({"item": sku_ids[first_item["sku"]], "action": "chat", "surface": ch, "ts": t})

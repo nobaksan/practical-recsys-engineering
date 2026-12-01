@@ -1,0 +1,37 @@
+== 카탈로그 ==
+  사이트맵 /product/ 줄 8,230 → 모델코드 중복 제거 4,355 SKU
+  카테고리 42종, 시리즈 269종
+  카테고리별 SKU 상위 8: air-conditioners 1093, tvs 515, notebook 420, refrigerators 317, all-in-one-laundry 215, washing-machines 190, system-air-conditioners 186, lg-styler 133
+  실제 상품명 수집 4,266 / 4,355
+  lge users=30674 (member 16080) items=4355 events=340026
+== 유저·이벤트 (seed 7) ==
+  페르소나 생성 40,000 → 이벤트 3개 이상 유저 30,674 (회원 16,080)
+  이벤트 340,026, 유저당 평균 11.1
+  페르소나: 홈시어터=5,456(17.8%) 주방리모델=4,877(15.9%) 계절가전=4,361(14.2%) IT=4,333(14.1%) 구독케어=3,224(10.5%) 세탁케어=2,994(9.8%) 생활가전=2,732(8.9%) 신혼가전=2,697(8.8%)
+  액션: view=200,280(58.9%) compare=86,742(25.5%) cart=19,389(5.7%) wishlist=12,924(3.8%) checkout=8,283(2.4%) chat=7,698(2.3%) purchase=3,909(1.1%) service=801(0.2%)
+  지면: lge_app=57,570(16.9%) direct=49,618(14.6%) ai_chat=39,722(11.7%) naver_shopping=32,601(9.6%) naver_search=29,909(8.8%) kakao_talk=28,703(8.4%) danawa_compare=23,620(6.9%) bestshop_offline=23,317(6.9%) youtube_review=22,388(6.6%) google_organic=15,705(4.6%) instagram_ad=14,357(4.2%) coupang=2,516(0.7%)
+  회원 16,080명: 이력 길이 평균 17.2, 중앙값 17, 32(상한) 5.1%
+  비회원 14,594명: 이력 길이 평균 4.4, 중앙값 4, 32(상한) 0.0%
+  이력 길이 분포: 3~4=31.4% 5~8=22.4% 9~16=20.0% 17~31=23.7% 32~32=2.7%
+  service 이벤트가 있는 유저 801
+== 유저 분할 (train_ratio 0.8) ==
+  학습 24,539 / 평가 6,135 (평가 회원 3,173)
+  평가 유저 중 정답 직전 이력 3개 이하(콜드) 1,937
+  정답(마지막 이벤트) 액션: view=3,039(49.5%) compare=1,856(30.3%) chat=526(8.6%) cart=280(4.6%) wishlist=227(3.7%) checkout=132(2.2%) purchase=75(1.2%)
+  정답 지면: naver_search=744(12.1%) lge_app=632(10.3%) direct=612(10.0%) youtube_review=589(9.6%) ai_chat=587(9.6%) danawa_compare=541(8.8%) google_organic=540(8.8%) instagram_ad=509(8.3%) naver_shopping=501(8.2%) kakao_talk=499(8.1%) bestshop_offline=267(4.4%) coupang=114(1.9%)
+  ai_chat 정답의 액션: chat=526(89.6%) compare=24(4.1%) cart=19(3.2%) view=18(3.1%)
+  구매 타깃 평가 대상(구매 이벤트 앞에 이력 2개 이상) 580
+== InteractionStore: 배치 + 실시간, (아이템, 액션) 중복 제거 ==
+  uid=25333 persona=IT member=True 이벤트 10개
+    1760355329 lge_app          view      27ba45u          LG 울트라HD 모니터
+    1760355549 lge_app          compare   27ba45u          LG 울트라HD 모니터
+    1760356070 lge_app          cart      27ba45u          LG 울트라HD 모니터
+    1760356128 lge_app          checkout  27ba45u          LG 울트라HD 모니터
+    1760356569 lge_app          purchase  27ba45u          LG 울트라HD 모니터
+    1760434234 lge_app          view      22u401atwin      LG PC 모니터
+    1760434562 lge_app          view      hy856rnaap       LG 퓨리케어 AI 오브제컬렉션 하이드로타워 Max
+    1760435091 lge_app          view      14z90s-gp76ml    LG 그램
+    1760736426 ai_chat          service   27ba45u          LG 울트라HD 모니터
+    1760736726 ai_chat          chat      27ba45u          LG 울트라HD 모니터
+  batch 9개 + live 1개
+  같은 (아이템, 액션)을 live 에 한 번 더 넣은 뒤 history() 10개 — 마지막: chat 27ba45u ts=1760736726

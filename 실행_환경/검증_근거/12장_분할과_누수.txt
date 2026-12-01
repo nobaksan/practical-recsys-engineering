@@ -1,0 +1,36 @@
+  lge users=30674 (member 16080) items=4355 events=340026
+평가 유저 6,135명 — final_eval.json 의 eval_uids 와 동일 확인
+== A. 미본 유저, 정답 직전 이력 (run_final 조건) ==
+  pop       R@3=0.055 R@10=0.130 R@50=0.187 MRR=0.050  member={'member': 0.128, 'guest': 0.132}
+  hstu      R@3=0.513 R@10=0.551 R@50=0.608 MRR=0.494  member={'member': 0.567, 'guest': 0.534}
+  alpharec  R@3=0.119 R@10=0.226 R@50=0.376 MRR=0.110  member={'member': 0.212, 'guest': 0.241}
+  graph     R@3=0.354 R@10=0.466 R@50=0.569 MRR=0.298  member={'member': 0.441, 'guest': 0.492}
+  plum      R@3=0.103 R@10=0.162 R@50=0.319 MRR=0.091  member={'member': 0.152, 'guest': 0.173}
+  merged    R@3=0.513 R@10=0.551 R@50=0.658 MRR=0.496  member={'member': 0.567, 'guest': 0.534}
+  ranked    R@3=0.511 R@10=0.540 R@50=0.651 MRR=0.494  member={'member': 0.566, 'guest': 0.512}
+== B. 미본 유저, 정답 이벤트가 입력에 섞인 경우 (누수 재현) ==
+  pop       R@3=0.055 R@10=0.130 R@50=0.187 MRR=0.050  member={'member': 0.128, 'guest': 0.132}
+  hstu      R@3=0.986 R@10=0.988 R@50=0.992 MRR=0.980  member={'member': 0.978, 'guest': 0.999}
+  alpharec  R@3=0.187 R@10=0.327 R@50=0.526 MRR=0.173  member={'member': 0.302, 'guest': 0.354}
+  graph     R@3=0.641 R@10=0.781 R@50=0.884 MRR=0.538  member={'member': 0.723, 'guest': 0.843}
+  plum      R@3=0.116 R@10=0.175 R@50=0.335 MRR=0.106  member={'member': 0.161, 'guest': 0.191}
+  merged    R@3=0.986 R@10=0.988 R@50=0.994 MRR=0.980  member={'member': 0.978, 'guest': 0.999}
+  ranked    R@3=0.993 R@10=0.996 R@50=0.996 MRR=0.984  member={'member': 0.993, 'guest': 1.0}
+== C. 학습 유저 6,135명, leave-last-out (모델이 이 유저들의 정답으로 학습됨) ==
+  pop       R@3=0.052 R@10=0.122 R@50=0.181 MRR=0.047  member={'guest': 0.121, 'member': 0.122}
+  hstu      R@3=0.545 R@10=0.621 R@50=0.713 MRR=0.524  member={'guest': 0.598, 'member': 0.643}
+  alpharec  R@3=0.123 R@10=0.230 R@50=0.385 MRR=0.113  member={'guest': 0.234, 'member': 0.226}
+  graph     R@3=0.364 R@10=0.488 R@50=0.608 MRR=0.306  member={'guest': 0.503, 'member': 0.474}
+  plum      R@3=0.092 R@10=0.148 R@50=0.309 MRR=0.086  member={'guest': 0.153, 'member': 0.144}
+  merged    R@3=0.545 R@10=0.621 R@50=0.742 MRR=0.525  member={'guest': 0.598, 'member': 0.643}
+  ranked    R@3=0.533 R@10=0.602 R@50=0.735 MRR=0.516  member={'guest': 0.577, 'member': 0.625}
+정답을 빼면 프로필 벡터가 달라지는 평가 유저 비율 0.000
+== D. 미본 유저, 정답을 뺀 프로필 (모델은 그대로) ==
+  pop       R@3=0.055 R@10=0.130 R@50=0.187 MRR=0.050  member={'member': 0.128, 'guest': 0.132}
+  hstu      R@3=0.513 R@10=0.551 R@50=0.608 MRR=0.494  member={'member': 0.567, 'guest': 0.534}
+  alpharec  R@3=0.119 R@10=0.226 R@50=0.376 MRR=0.110  member={'member': 0.212, 'guest': 0.241}
+  graph     R@3=0.354 R@10=0.466 R@50=0.569 MRR=0.298  member={'member': 0.441, 'guest': 0.492}
+  plum      R@3=0.103 R@10=0.162 R@50=0.319 MRR=0.091  member={'member': 0.152, 'guest': 0.173}
+  merged    R@3=0.513 R@10=0.551 R@50=0.658 MRR=0.496  member={'member': 0.567, 'guest': 0.534}
+  ranked    R@3=0.511 R@10=0.540 R@50=0.651 MRR=0.494  member={'member': 0.566, 'guest': 0.512}
+total 52s

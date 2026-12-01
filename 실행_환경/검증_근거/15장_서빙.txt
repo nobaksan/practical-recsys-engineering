@@ -1,0 +1,14 @@
+POST /ingest {"item": "100mrgb96bk-stand", "action": "view", "surface": "youtube_review", "ts": 1} {'ok': True}
+POST /ingest {"item": "100mrgb96bk-stand", "action": "compare", "surface": "danawa_compare", "ts": 2} {'ok': True}
+POST /ingest {"item": "fs-m51", "action": "view", "surface": "naver_search", "ts": 3} {'ok': True}
+GET /recommend?user_id=900001&k=8  (708 ms)
+  fs-m51           home-audio             via=hstu+graph  LG 사운드 스위트 M5 스탠드
+  m-x0140absb      system-air-purifier    via=hstu+plum  LG 퓨리케어 시스템 공기청정기
+  as186lsaas       air-purifier           via=hstu  LG 퓨리케어 AI 오브제컬렉션 월핏 (스탠드) + 선
+  lvt03            lg-tiiun               via=hstu  LG 틔운용 식물영양제 패키지 (오브제컬렉션용)
+  w0082gtb         winecellar             via=hstu  LG 디오스 오브제컬렉션 와인셀러
+  fs676hbaa        fan                    via=hstu+plum  금성 선풍기
+  m-x0070absb      system-air-purifier    via=hstu+plum  LG 퓨리케어 시스템 공기청정기
+  32lx6begbakxt7sc stan-by-me             via=hstu+graph  LG 스탠바이미 2 Max+ LG 스탠바이미 스피커
+지연(20회) p50=3 ms  p95=3 ms
+빈 이력: {'items': [], 'note': 'no history'}

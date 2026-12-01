@@ -1,0 +1,55 @@
+W1119 12:09:26.600000 96491 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+== load LGE catalog+personas ==
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 61808.80it/s]
+  lge users=30437 (member 15845) items=4355 events=336199
+  train users=24349 eval users=6088
+== retrievers ==
+  retriever users=24349 ranker users=24349
+  [hstu] epoch 0 loss 2195.28
+  [hstu] epoch 1 loss 1755.46
+  [hstu] epoch 2 loss 1667.10
+  [hstu] epoch 3 loss 1582.69
+  [hstu] epoch 4 loss 1502.99
+  [alpharec] epoch 0 loss 2444.04
+  [alpharec] epoch 1 loss 2334.56
+  [alpharec] epoch 2 loss 2299.00
+  [alpharec] epoch 3 loss 2279.32
+  [alpharec] epoch 4 loss 2267.51
+== ranker ==
+  [ranker] epoch 0 loss 1236.21
+  [ranker] epoch 1 loss 1067.69
+  [ranker] epoch 2 loss 1031.65
+== train done 398s ==
+== 미본 유저 leave-last-out ==
+  pop       R@3=0.058 R@10=0.127 R@50=0.187 MRR=0.052  member={'member': 0.12, 'guest': 0.135}
+  hstu      R@3=0.504 R@10=0.546 R@50=0.595 MRR=0.489  member={'member': 0.568, 'guest': 0.522}
+  alpharec  R@3=0.121 R@10=0.217 R@50=0.360 MRR=0.109  member={'member': 0.211, 'guest': 0.223}
+  graph     R@3=0.344 R@10=0.459 R@50=0.576 MRR=0.288  member={'member': 0.444, 'guest': 0.476}
+  plum      R@3=0.099 R@10=0.165 R@50=0.311 MRR=0.092  member={'member': 0.154, 'guest': 0.177}
+  merged    R@3=0.504 R@10=0.546 R@50=0.654 MRR=0.490  member={'member': 0.568, 'guest': 0.522}
+  ranked    R@3=0.509 R@10=0.543 R@50=0.650 MRR=0.494  member={'member': 0.572, 'guest': 0.512}
+== 지면별 R@10 ==
+  hstu      ai_chat=0.67 bestshop_offline=0.57 coupang=0.45 danawa_compare=0.54 direct=0.55 google_organic=0.54 instagram_ad=0.49 kakao_talk=0.51 lge_app=0.58 naver_search=0.52 naver_shopping=0.53 youtube_review=0.52
+  alpharec  ai_chat=0.28 bestshop_offline=0.24 coupang=0.25 danawa_compare=0.24 direct=0.20 google_organic=0.20 instagram_ad=0.18 kakao_talk=0.22 lge_app=0.20 naver_search=0.21 naver_shopping=0.19 youtube_review=0.23
+  graph     ai_chat=0.68 bestshop_offline=0.44 coupang=0.48 danawa_compare=0.48 direct=0.41 google_organic=0.48 instagram_ad=0.41 kakao_talk=0.42 lge_app=0.43 naver_search=0.43 naver_shopping=0.42 youtube_review=0.45
+  plum      ai_chat=0.18 bestshop_offline=0.14 coupang=0.25 danawa_compare=0.18 direct=0.16 google_organic=0.17 instagram_ad=0.14 kakao_talk=0.13 lge_app=0.15 naver_search=0.17 naver_shopping=0.15 youtube_review=0.21
+  merged    ai_chat=0.67 bestshop_offline=0.57 coupang=0.45 danawa_compare=0.54 direct=0.55 google_organic=0.54 instagram_ad=0.49 kakao_talk=0.51 lge_app=0.58 naver_search=0.52 naver_shopping=0.53 youtube_review=0.52
+  ranked    ai_chat=0.84 bestshop_offline=0.56 coupang=0.40 danawa_compare=0.52 direct=0.53 google_organic=0.53 instagram_ad=0.46 kakao_talk=0.50 lge_app=0.56 naver_search=0.50 naver_shopping=0.51 youtube_review=0.49
+== 콜드 유저(이력<=3) 1893명 ==
+  pop       R@3=0.064 R@10=0.139 R@50=0.186 MRR=0.058
+  hstu      R@3=0.426 R@10=0.465 R@50=0.513 MRR=0.408
+  alpharec  R@3=0.123 R@10=0.216 R@50=0.349 MRR=0.112
+  graph     R@3=0.364 R@10=0.446 R@50=0.525 MRR=0.316
+  plum      R@3=0.111 R@10=0.182 R@50=0.309 MRR=0.101
+  merged    R@3=0.426 R@10=0.465 R@50=0.575 MRR=0.410
+  ranked    R@3=0.418 R@10=0.445 R@50=0.569 MRR=0.409
+  holdout=purchase: 581명
+== 구매 타깃 ==
+  pop       R@3=0.052 R@10=0.127 R@50=0.176 MRR=0.046
+  hstu      R@3=0.995 R@10=0.998 R@50=0.998 MRR=0.991
+  alpharec  R@3=0.368 R@10=0.515 R@50=0.771 MRR=0.321
+  graph     R@3=0.835 R@10=0.916 R@50=0.971 MRR=0.732
+  plum      R@3=0.122 R@10=0.186 R@50=0.346 MRR=0.112
+  merged    R@3=0.995 R@10=0.998 R@50=0.998 MRR=0.991
+  ranked    R@3=0.998 R@10=0.998 R@50=0.998 MRR=0.997
+saved ../검증_근거/final_eval_s8.json  total 403s

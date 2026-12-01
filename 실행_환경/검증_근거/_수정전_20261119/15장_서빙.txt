@@ -1,0 +1,14 @@
+POST /ingest {"item": "100mrgb96bk-stand", "action": "view", "surface": "youtube_review", "ts": 1} {'ok': True}
+POST /ingest {"item": "100mrgb96bk-stand", "action": "compare", "surface": "danawa_compare", "ts": 2} {'ok': True}
+POST /ingest {"item": "fs-m51", "action": "view", "surface": "naver_search", "ts": 3} {'ok': True}
+GET /recommend?user_id=900001&k=8  (1525 ms)
+  fs-m51           home-audio             via=hstu+graph  LG 사운드 스위트 M5 스탠드
+  hu810pw          projectors             via=hstu+plum  LG 시네빔 Laser 4K
+  w0082gtb         winecellar             via=hstu  LG 디오스 오브제컬렉션 와인셀러
+  w0082gcb         winecellar             via=hstu  LG 디오스 오브제컬렉션 와인셀러
+  pu615ubxo2tbe    projectors             via=alpharec+graph+plum  LG 시네빔 쇼츠 (빔프로젝터) + LG 엑스붐 360
+  pu615ubgrab      projectors             via=alpharec+graph+plum  LG 시네빔 쇼츠 (빔프로젝터) + LG 엑스붐 그랩
+  as186lsaas       air-purifier           via=hstu  LG 퓨리케어 AI 오브제컬렉션 월핏 (스탠드) + 선
+  dfe6bge          dishwashers            via=hstu  LG 디오스 오브제컬렉션 식기세척기 (프리스탠딩/14인
+지연(20회) p50=7 ms  p95=9 ms
+빈 이력: {'items': [], 'note': 'no history'}
